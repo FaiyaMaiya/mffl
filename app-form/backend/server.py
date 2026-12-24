@@ -103,10 +103,13 @@ app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL or (
     "sqlite:///" + DB_PATH.replace("\\", "/")
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-# Cross-site sessions require SameSite=None and Secure; browsers only send
-# these cookies over HTTPS.
-app.config["SESSION_COOKIE_SECURE"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "None"
+session_cookie_secure = os.environ.get(
+    "SESSION_COOKIE_SECURE", "true"
+).strip().lower() not in {"0", "false", "no", "off"}
+app.config["SESSION_COOKIE_SECURE"] = session_cookie_secure
+app.config["SESSION_COOKIE_SAMESITE"] = os.environ.get(
+    "SESSION_COOKIE_SAMESITE", "None" if session_cookie_secure else "Lax"
+)
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=SESSION_HOURS)
 
 db = SQLAlchemy(app)
