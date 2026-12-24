@@ -515,18 +515,6 @@ if (isEd) {
                   { label: "Spouse District", name: "spouseDistrict", type: "text" },
                   { label: "Spouse LLG", name: "spouseLLG", type: "text" },
                   { label: "Spouse Contact", name: "spouseContact", type: "text" },
-                  { label: "Polling Place", name: "pollingPlace", type: "text" },
-                  { label: "Ballot Papers", name: "ballotPapers", type: "text" },
-                  { label: "Vote", name: "vote", type: "vote", options: ["Vote 1", "Vote 2", "Vote 3"] },
-                  { label: "Verified By", name: "verifiedBy", type: "text" },
-                  { label: "Referred By", name: "referredBy", type: "text" },
-                  { label: "Official WD", name: "officialWd", type: "text" },
-                  { label: "Official Village", name: "officialVillage", type: "text" },
-                  { label: "Official LLG", name: "officialLLG", type: "text" },
-                  { label: "Official District", name: "officialDistrict", type: "text" },
-                  { label: "Signed", name: "signed", type: "text" },
-                  { label: "Witness", name: "witness", type: "text" },
-                  { label: "Declaration Date", name: "declarationDate", type: "date" },
                 ];
                 return (
                   <div
@@ -630,70 +618,6 @@ return (
   );
 }
 
-// ─── Statistics column graph ───────────────────────────────────
-function StatisticsGraph({ stats, mode, onModeChange }) {
-  const modes = [
-    { key: "overall", label: "Overall" },
-    { key: "male", label: "Male" },
-    { key: "female", label: "Female" },
-  ];
-  const data = stats[mode] || stats.overall || { vote1: 0, vote2: 0, vote3: 0 };
-  const bars = [
-    { label: "Vote 1", value: data.vote1 || 0, color: "#2563eb" },
-    { label: "Vote 2", value: data.vote2 || 0, color: "#16a34a" },
-    { label: "Vote 3", value: data.vote3 || 0, color: "#dc2626" },
-  ];
-  const maxValue = Math.max(1, ...bars.map((b) => b.value));
-
-  return (
-    <div style={sectionStyle}>
-      <h3 style={{ marginTop: 0 }}>Vote Statistics</h3>
-      <p style={{ margin: "0 0 16px", color: "#4b5563" }}>
-        Live count of records by Vote selection.
-      </p>
-
-      {/* Mode toggle */}
-      <div style={{ display: "flex", gap: "8px", justifyContent: "center", marginBottom: 20, flexWrap: "wrap" }}>
-        {modes.map((m) => (
-          <button
-            key={m.key}
-            type="button"
-            onClick={() => onModeChange(m.key)}
-            style={{
-              ...buttonStyle,
-              background: mode === m.key ? "#111827" : "#f8fafc",
-              color: mode === m.key ? "#fff" : "#111827",
-            }}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-
-      <div style={{ display: "flex", alignItems: "flex-end", gap: "32px", justifyContent: "center", height: 260 }}>
-        {bars.map((bar) => {
-          const height = Math.max(6, Math.round((bar.value / maxValue) * 200));
-          return (
-            <div key={bar.label} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-              <span style={{ fontWeight: 700, fontSize: "1.1rem", color: "#111827" }}>{bar.value}</span>
-              <div
-                style={{
-                  width: 70, height,
-                  background: bar.color,
-                  borderRadius: "8px 8px 0 0",
-                  transition: "height 0.4s ease",
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
-                }}
-              />
-              <span style={{ fontWeight: 600, color: "#374151" }}>{bar.label}</span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 // ─── Form section builder ──────────────────────────────────────
 function FormSection({ title, fields, formData, onFieldChange }) {
   return (
@@ -773,13 +697,6 @@ const [cameraFacingMode, setCameraFacingMode] = useState("environment");
   const [isLoading, setIsLoading] = useState(false);
 const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [selectedRecord, setSelectedRecord] = useState(null);
-  const [voteStats, setVoteStats] = useState({
-    overall: { vote1: 0, vote2: 0, vote3: 0 },
-    male: { vote1: 0, vote2: 0, vote3: 0 },
-    female: { vote1: 0, vote2: 0, vote3: 0 },
-  });
-  const [statsMode, setStatsMode] = useState("overall");
-
   // Refs
 const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -793,35 +710,6 @@ const videoRef = useRef(null);
 
   const { records, total, totalPages } = pageData;
 const safePage = Math.min(currentPage, totalPages);
-
-  // ── Statistics fetching ───────────────────────────────────────
-const fetchVoteStats = useCallback(async () => {
-    try {
-const res = await fetch(`${API_BASE_URL}/api/statistics`, { credentials: "include" });
-      const data = await res.json();
-      if (data) {
-        setVoteStats({
-          overall: {
-            vote1: (data.overall && data.overall.vote1) || 0,
-            vote2: (data.overall && data.overall.vote2) || 0,
-            vote3: (data.overall && data.overall.vote3) || 0,
-          },
-          male: {
-            vote1: (data.male && data.male.vote1) || 0,
-            vote2: (data.male && data.male.vote2) || 0,
-            vote3: (data.male && data.male.vote3) || 0,
-          },
-          female: {
-            vote1: (data.female && data.female.vote1) || 0,
-            vote2: (data.female && data.female.vote2) || 0,
-            vote3: (data.female && data.female.vote3) || 0,
-          },
-        });
-      }
-    } catch (err) {
-      console.error("Fetch statistics error:", err);
-    }
-  }, [API_BASE_URL]);
 
   // ── Data fetching ─────────────────────────────────────────────
 const fetchPage = useCallback(async (page, search, sort) => {
@@ -860,13 +748,12 @@ const fetchPage = useCallback(async (page, search, sort) => {
   useEffect(() => {
     const t = setTimeout(() => {
       fetchPage(1, "", DEFAULT_SORT);
-      fetchVoteStats();
     }, 0);
     return () => {
       clearTimeout(t);
       searchSkipFirstRef.current = true;
     };
-  }, [fetchPage, fetchVoteStats]);
+  }, [fetchPage]);
 
   // Debounced search / sort. Skips the first run (handled by the initial-load
   // effect). When the search term or sort changes we always jump to page 1 and
@@ -1054,7 +941,6 @@ const json = await res.json();
       prevPageRef.current = 1;
       setCurrentPage(1);
       fetchPage(1, searchTerm, sortBy);
-      fetchVoteStats();
       // Scroll back to the top of the admin panel and prepare the form
       // for the next entry.
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1078,7 +964,6 @@ const handleAdminLogin = async (e) => {
       if (res.ok) {
         setAdminAuthenticated(true);
         setAdminLogin({ username: "", password: "" });
-        fetchVoteStats();
       } else {
         setAdminError(json.message || "Invalid credentials.");
       }
@@ -1165,7 +1050,6 @@ const res = await fetch(`${API_BASE_URL}/api/updateForm/${editingRecordId}`, {
       setEditingRecordId(null);
       setEditingRecord({});
       fetchPage(currentPage, searchTerm, sortBy);
-      fetchVoteStats();
     } catch (err) {
       console.error(err);
       alert("Failed to update.");
@@ -1189,7 +1073,6 @@ const json = await res.json();
       setShowDeleteConfirm(false);
       setPendingDeleteId(null);
       fetchPage(currentPage, searchTerm, sortBy);
-      fetchVoteStats();
     } catch (err) {
       console.error(err);
       alert("Failed to delete.");
@@ -1378,18 +1261,6 @@ const json = await res.json();
           Admin Entry
         </button>
         
-{adminAuthenticated && (
-          <button
-            type="button" onClick={() => { setViewMode("statistics"); fetchVoteStats(); }}
-            style={{
-              ...buttonStyle,
-              background: viewMode === "statistics" ? "#111827" : "#f8fafc",
-              color: viewMode === "statistics" ? "#fff" : "#111827",
-            }}
-          >
-            Statistics
-          </button>
-        )}
         {adminAuthenticated && (
           <button
             type="button" onClick={handleAdminLogout}
@@ -1869,27 +1740,6 @@ fields={[
               ["LLG", "spouseLLG"], ["Contact", "spouseContact"],
             ]}
           />
-          <FormSection
-            title="C. Official Use"
-            formData={formData}
-            onFieldChange={handleChange}
-fields={[
-              ["Polling Place", "pollingPlace"], ["Ballot Papers", "ballotPapers"],
-              ["Vote", "vote", "vote", true],
-              ["Verified By", "verifiedBy"], ["Referred By", "referredBy"],
-              ["Official WD", "officialWd"], ["Official Village", "officialVillage"],
-              ["Official LLG", "officialLLG"], ["Official District", "officialDistrict"],
-            ]}
-          />
-          <FormSection
-            title="D. Declaration"
-            formData={formData}
-            onFieldChange={handleChange}
-            fields={[
-              ["Signed", "signed"], ["Witness", "witness"], ["Date", "declarationDate", "date"],
-            ]}
-          />
-
           {/* Sticky save button */}
           <div style={{ position: "sticky", bottom: 8, zIndex: 10, marginBottom: 24, padding: "10px 0", background: "rgba(255,255,255,0.95)", backdropFilter: "blur(6px)" }}>
             <button type="submit" style={{ ...buttonStyle, width: "100%", maxWidth: 280 }}>Save Form</button>
@@ -2100,11 +1950,6 @@ fields={[
             </svg>
           </div>
         </div>
-      )}
-
-{/* ── STATISTICS VIEW ── */}
-      {viewMode === "statistics" && adminAuthenticated && (
-        <StatisticsGraph stats={voteStats} mode={statsMode} onModeChange={setStatsMode} />
       )}
 
       <div style={{ display: "flex", justifyContent: "center", margin: "20px 0 8px" }}>
@@ -2327,32 +2172,6 @@ fields={[
                   ["Spouse Contact", selectedRecord.spouseContact],
                 ]}
               />
-              {adminAuthenticated && (
-                <>
-                  <FieldBlock
-                    title="C. Official Use"
-                    fields={[
-                      ["Polling Place", selectedRecord.pollingPlace],
-                      ["Ballot Papers", selectedRecord.ballotPapers],
-                      ["Vote", selectedRecord.vote],
-                      ["Verified By", selectedRecord.verifiedBy],
-                      ["Referred By", selectedRecord.referredBy],
-                      ["Official WD", selectedRecord.officialWd],
-                      ["Official Village", selectedRecord.officialVillage],
-                      ["Official LLG", selectedRecord.officialLLG],
-                      ["Official District", selectedRecord.officialDistrict],
-                    ]}
-                  />
-                  <FieldBlock
-                    title="D. Declaration"
-                    fields={[
-                      ["Signed", selectedRecord.signed],
-                      ["Witness", selectedRecord.witness],
-                      ["Date", selectedRecord.declarationDate],
-                    ]}
-                  />
-                </>
-              )}
 </div>
           </div>
         </div>

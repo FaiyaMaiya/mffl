@@ -4,7 +4,7 @@
 - [x] Add Flask session-based auth with SECRET_KEY from env
 - [x] Add `/api/login`, `/api/logout`, `/api/auth/status` endpoints
 - [x] Admin credentials from env vars (ADMIN_USERNAME / ADMIN_PASSWORD)
-- [x] Protect saveForm, updateForm, deleteForm, getForms, getForm, statistics with login_required
+- [x] Protect saveForm, updateForm, deleteForm, getForms, getForm with login_required
 - [x] Restrict CORS origins via env (ALLOWED_ORIGINS)
 
 ## 2. Backend Hardening ✅

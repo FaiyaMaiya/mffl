@@ -621,50 +621,6 @@ def delete_form(identifier):
         return jsonify({"success": False, "message": "Internal server error"}), 500
 
 
-@app.route("/api/statistics", methods=["GET"])
-def statistics():
-    try:
-        total = db.session.query(func.count(Voter.id)).scalar() or 0
-        by_district = {}
-        rows = db.session.query(Voter.district, func.count(Voter.id)).group_by(Voter.district).all()
-        for district, count in rows:
-            by_district[district or "Unknown"] = count
-        by_sex = {}
-        rows = db.session.query(Voter.sex, func.count(Voter.id)).group_by(Voter.sex).all()
-        for sex, count in rows:
-            by_sex[sex or "Unknown"] = count
-
-        # Live counts of records by Vote selection, split by the graph modes
-        # the front-end toggles between (Overall / Male / Female).
-        def vote_counts(sex_filter=None):
-            counts = {"vote1": 0, "vote2": 0, "vote3": 0}
-            query = db.session.query(Voter.vote, func.count(Voter.id))
-            if sex_filter is not None:
-                query = query.filter(sex_filter)
-            for vote, count in query.group_by(Voter.vote).all():
-                key = (vote or "").strip().lower().replace(" ", "")
-                if key in counts:
-                    counts[key] = count
-            return counts
-
-        return jsonify({
-            "total": total,
-            "byDistrict": by_district,
-            "bySex": by_sex,
-            "overall": vote_counts(),
-            "male": vote_counts(func.lower(Voter.sex) == "male"),
-            "female": vote_counts(func.lower(Voter.sex) == "female"),
-        })
-    except Exception as e:
-        app.logger.error("statistics error: %s", e)
-        return jsonify({
-            "total": 0, "byDistrict": {}, "bySex": {},
-            "overall": {"vote1": 0, "vote2": 0, "vote3": 0},
-            "male": {"vote1": 0, "vote2": 0, "vote3": 0},
-            "female": {"vote1": 0, "vote2": 0, "vote3": 0},
-        }), 500
-
-
 @app.route("/api/photo/<path:filename>", methods=["GET"])
 def serve_photo(filename):
     try:
@@ -705,6 +661,8 @@ FALLBACK_HTML = """<!doctype html>
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
 def serve_frontend(path):
+    if path == "api" or path.startswith("api/"):
+        abort(404)
     index_path = os.path.join(FRONTEND_DIST, "index.html")
     if path:
         candidate = os.path.join(FRONTEND_DIST, path)
