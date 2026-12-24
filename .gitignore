@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+
+# Database files and local backups
+*.db
+*.db.backup-*
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+
+# Photo uploads
+election-form/backend/photos/*
+!election-form/backend/photos/.gitkeep
+photos/*
+!photos/.gitkeep
+
+# Node
+node_modules/
+frontend/node_modules/
+election-form/frontend/node_modules/
+frontend/dist/
+frontend/build/
+election-form/frontend/build/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp

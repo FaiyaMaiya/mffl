@@ -1,0 +1,48 @@
+# Render.com deployment configuration
+# Single service: Flask backend serves both the API and the built React frontend.
+#
+# Usage:
+#   1. Push this repo to GitHub.
+#   2. In Render Dashboard → New Blueprint → select your repo (render.yaml is auto-detected),
+#      OR create a manual Web Service and use the commands below.
+#
+# Required environment variables (set in Render dashboard → Environment):
+#   - SECRET_KEY         : strong random string for session signing (e.g. openssl rand -hex 32)
+#   - ADMIN_USERNAME     : admin username (default: admin)
+#   - ADMIN_PASSWORD     : admin password (STRONGLY RECOMMENDED to set)
+#   - ALLOWED_ORIGINS    : comma-separated list of allowed frontend origins (e.g. https://your-app.onrender.com)
+#   - CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET : Cloudinary image storage credentials
+#   - DATABASE_URL       : PostgreSQL connection URL (omit to use local SQLite)
+#
+# Optional environment variables:
+#   - SEED_DEMO          : set to "true" to seed demo records (default: off)
+#   - MAX_PHOTO_BYTES    : max photo size in bytes (default: 5242880 / 5MB)
+#   - SESSION_HOURS      : session lifetime in hours (default: 8)
+
+services:
+  - type: web
+    name: voters-database
+    runtime: python
+    plan: free
+    buildCommand: cd frontend && npm ci && npm run build && cd ../election-form/backend && pip install -r requirements.txt
+    startCommand: cd election-form/backend && python server.py
+    healthCheckPath: /api/auth/status
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SEED_DEMO
+        value: "false"
