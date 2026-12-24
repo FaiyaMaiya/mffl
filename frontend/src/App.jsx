@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { jsPDF } from "jspdf";
 
 // ─── Module-level styles ────────────────────────────────────────
 const sectionStyle = {
@@ -35,6 +34,7 @@ function getPhotoSrc(record) {
 }
 
 async function createIDCardPdf(record) {
+  const { jsPDF } = await import("jspdf");
   const width = 85.6;
   const height = 53.98;
   const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: [width, height] });
