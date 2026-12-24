@@ -75,7 +75,7 @@ async function createIDCardPdf(record) {
   const headerGroupX = (width - headerGroupWidth) / 2;
   try {
     const headerIcon = new Image();
-    headerIcon.src = "/api/photo/MFFS%20LOGO.jpg";
+    headerIcon.src = "/photos/MFFS%20LOGO.jpg";
     await headerIcon.decode();
     pdf.addImage(headerIcon, "JPEG", headerGroupX, 3.25, headerIconSize, headerIconSize);
   } catch (err) {
@@ -190,12 +190,12 @@ function Spinner() {
 
 // ─── Homepage Slideshow ────────────────────────────────────────
 const slideshowImages = [
-  "/api/photo/1.jpg", "/api/photo/2.jpg", "/api/photo/3.jpg", "/api/photo/4.jpg",
-  "/api/photo/5.jpg", "/api/photo/6.jpg", "/api/photo/7.jpg", "/api/photo/8.jpg",
-  "/api/photo/9.jpg", "/api/photo/10.jpg", "/api/photo/11.jpg", "/api/photo/12.jpg",
-  "/api/photo/13.jpg", "/api/photo/14.jpg", "/api/photo/15.jpg", "/api/photo/16.jpg",
-  "/api/photo/17.jpg", "/api/photo/18.jpg", "/api/photo/19.jpg", "/api/photo/20.jpg",
-  "/api/photo/21.jpg", "/api/photo/22.jpg",
+  "/photos/1.jpg", "/photos/2.jpg", "/photos/3.jpg", "/photos/4.jpg",
+  "/photos/5.jpg", "/photos/6.jpg", "/photos/7.jpg", "/photos/8.jpg",
+  "/photos/9.jpg", "/photos/10.jpg", "/photos/11.jpg", "/photos/12.jpg",
+  "/photos/13.jpg", "/photos/14.jpg", "/photos/15.jpg", "/photos/16.jpg",
+  "/photos/17.jpg", "/photos/18.jpg", "/photos/19.jpg", "/photos/20.jpg",
+  "/photos/21.jpg", "/photos/22.jpg",
 ];
 
 function Slideshow({ images, onImageClick }) {
@@ -1292,7 +1292,7 @@ const json = await res.json();
 <div style={sectionStyle}>
   <h3 style={{ marginTop: 0 }}>Managing Director's Foreword</h3>
   <img
-    src="/api/photo/26.jpg"
+    src="/photos/26.jpg"
     alt="Managing Director"
     style={{
       display: "block", width: "100%", maxWidth: "520px", maxHeight: "520px",
@@ -1409,10 +1409,10 @@ const json = await res.json();
             marginBottom: "24px",
           }}>
             {[
-              ["Pawpaw", "/api/photo/15.jpg"],
-              ["Pineapple", "/api/photo/7.jpg"],
-              ["Local apple", "/api/photo/23.jpg"],
-              ["Watermelon", "/api/photo/28.jpg"],
+              ["Pawpaw", "/photos/15.jpg"],
+              ["Pineapple", "/photos/7.jpg"],
+              ["Local apple", "/photos/23.jpg"],
+              ["Watermelon", "/photos/28.jpg"],
             ].map(([name, src]) => (
               <div key={name} style={{ textAlign: "center" }}>
                 <strong style={{ display: "block", marginBottom: "8px", color: "#374151" }}>{name}</strong>
@@ -1432,9 +1432,9 @@ const json = await res.json();
             gap: "12px",
           }}>
             {[
-              ["Assorted vegetables", "/api/photo/20.jpg"],
-              ["Taro", "/api/photo/27.jpg"],
-              ["Cooking banana / Ripe banana", "/api/photo/24.jpg"],
+              ["Assorted vegetables", "/photos/20.jpg"],
+              ["Taro", "/photos/27.jpg"],
+              ["Cooking banana / Ripe banana", "/photos/24.jpg"],
             ].map(([name, src]) => (
               <div key={name} style={{ textAlign: "center" }}>
                 <strong style={{ display: "block", marginBottom: "8px", color: "#374151" }}>{name}</strong>
