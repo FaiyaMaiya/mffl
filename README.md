@@ -1,6 +1,6 @@
-# Justin Tkatchenko Voter Database
+# Morobe Fresh Food Limited
 
-Voter-record management application with a React/Vite frontend and a Flask API.
+Farmers management application with a React/Vite frontend and a Flask API.
 The Render blueprint builds the frontend and serves it from the Flask service.
 
 ## Local setup
