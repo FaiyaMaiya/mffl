@@ -13,11 +13,16 @@ venv/
 *.db-shm
 backups/
 
-# Photo uploads
+# Photo uploads; keep the versioned site assets below
 election-form/backend/photos/*
 !election-form/backend/photos/.gitkeep
 photos/*
 !photos/.gitkeep
+!photos/[1-9].jpg
+!photos/1[0-9].jpg
+!photos/2[0-8].jpg
+!photos/MFFS LOGO.jpg
+!photos/MFFS Logo 2.png
 
 # Node
 node_modules/
